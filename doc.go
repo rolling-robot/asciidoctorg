@@ -89,8 +89,9 @@
 // # Converters and logging
 //
 // RegisterConverter adds a converter written in Go for a backend; it can
-// delegate to Asciidoctor's own converters through BuiltinConverter, and write
-// its output itself by implementing OutputWriter. RegisterLogHandler receives
+// delegate to Asciidoctor's own converters through BuiltinConverter
+// (BuiltinConverter("xhtml5") for well-formed XML output), and write its
+// output itself by implementing OutputWriter. RegisterLogHandler receives
 // Asciidoctor's log messages, with their source location; SetLogLevel sets
 // the lowest severity delivered, and Log lets extensions and converters log.
 // SlogHandler forwards the messages to a *slog.Logger. A handler implementing

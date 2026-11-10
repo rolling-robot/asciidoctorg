@@ -90,7 +90,7 @@ Compared with Asciidoctor 2.1 on Ruby.
 | Area | Status |
 |---|---|
 | Parsing, substitutions, attributes, conditionals, includes, tables, lists, sections, cross references, footnotes, bibliography, admonitions, icons, STEM markup, docinfo | Same as Asciidoctor (byte-identical on the corpus and its test suite). |
-| Backends | html5, xhtml5, docbook5, manpage; converters written in Go or Ruby. |
+| Backends | html5, xhtml5, docbook5, manpage; converters written in Go or Ruby. A Go converter can delegate to any of them through `BuiltinConverter`, including xhtml5 (since v0.2.1). |
 | Safe modes | All four; the API default is `SafeModeSecure`, as in Asciidoctor's API. |
 | Remote content (`allow-uri-read`) | Supported, over `Net::HTTP` (HTTP and HTTPS). |
 | `cache-uri` | Not available: the `open-uri-cached` gem is missing, so reading a URI with it set aborts, as on MRI without the gem. |

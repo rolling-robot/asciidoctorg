@@ -328,11 +328,19 @@ module AsciidoctorGo
   BUILTIN_CONVERTERS = { 'html5' => :Html5Converter, 'docbook5' => :DocBook5Converter, 'manpage' => :ManPageConverter }
 
   # Returns a new instance of Asciidoctor's own converter for backend (even if
-  # another converter has been registered for it since), or nil.
+  # another converter has been registered for it since), or nil. The name is
+  # resolved as Document#update_backend_attributes resolves it: an xhtml
+  # prefix selects XML syntax and drops the x, then BACKEND_ALIASES applies.
   def self.builtin_converter backend
+    opts = {}
+    if backend.start_with? 'xhtml'
+      opts[:htmlsyntax] = 'xml'
+      backend = backend.slice 1, backend.length
+    end
+    backend = ::Asciidoctor::BACKEND_ALIASES[backend] || backend
     return unless (class_name = BUILTIN_CONVERTERS[backend])
     require %(asciidoctor/converter/#{backend})
-    ::Asciidoctor::Converter.const_get(class_name, false).new backend
+    ::Asciidoctor::Converter.const_get(class_name, false).new backend, opts
   end
 
   # Syntax highlighter proxy; capabilities says which parts Go implements.

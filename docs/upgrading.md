@@ -1,10 +1,29 @@
-# Upgrading from v0.1.0 to v0.2.0
+# Upgrading
+
+## v0.2.0 to v0.2.1
+
+A patch release that only adds behaviour. No action is needed.
+
+- **`BuiltinConverter("xhtml5")`** returns Asciidoctor's html5 converter in
+  XML mode: void elements are closed (`<br/>`, `<img …/>`, `<hr/>`, `<col …/>`)
+  and boolean attributes have values (`autoplay="autoplay"`). Its output is
+  the same as Asciidoctor's own `xhtml5` backend. A Go converter that
+  delegates to it can produce well-formed XML, for formats such as XHTML,
+  EPUB or Confluence storage format. Before, `BuiltinConverter` gave only HTML
+  syntax, and setting `BackendTraits.HTMLSyntax` to `"xml"` did not change the
+  delegate's output.
+- **Backend names resolve as in `Options.Backend`.** `"xhtml"` is the same as
+  `"xhtml5"`, `"html"` as `"html5"` and `"docbook"` as `"docbook5"`. These
+  names used to return an error. Unknown names (`"pdf"`, `"xdocbook5"`) still
+  do.
+
+## v0.1.0 to v0.2.0
 
 This guide covers the changes in `v0.2.0`. That release fixes the defects
 found in the code review of 2026-11-07, and adds cancellation and `log/slog`
 support. It is a **minor** release: the API grows, and nothing is removed.
 
-## Summary
+### Summary
 
 | | Change | Action needed |
 |---|---|---|
@@ -18,9 +37,9 @@ The API comparison was made with `go doc -all` on `v0.1.0` and on
 (`(out string, err error)` became `(string, error)`). Named results do not
 affect callers.
 
-## New API
+### New API
 
-### Cancellation and deadlines
+#### Cancellation and deadlines
 
 Every conversion and load entry point has a variant that takes a
 `context.Context`:
@@ -70,7 +89,7 @@ What the context does:
 Recommended: use a deadline when converting documents from untrusted
 sources.
 
-### `log/slog` integration
+#### `log/slog` integration
 
 - **`SlogHandler{Logger: l}`** is a `LogHandler` that writes Asciidoctor's
   messages to a `*slog.Logger` (`slog.Default()` when `Logger` is nil).
@@ -100,11 +119,11 @@ a.RegisterLogHandler(asciidoctor.SlogHandler{Logger: slog.Default()})
 The instance's log level (`SetLogLevel`, WARN by default) still decides which
 messages reach any handler. The logger's own level then applies on top.
 
-### `ErrCloseInCallback`
+#### `ErrCloseInCallback`
 
 This is a new sentinel error; see behaviour change 1.
 
-## Behaviour changes
+### Behaviour changes
 
 1. **`Close` from a callback returns `ErrCloseInCallback`.** Before, calling
    `Close` on an instance from one of its own callbacks (an extension,
@@ -158,7 +177,7 @@ This is a new sentinel error; see behaviour change 1.
    *Action:* Ruby extensions that rescue `Exception` should re-raise
    `AsciidoctorGo::Canceled`, so that cancellation still works.
 
-## Fixed without visible change
+### Fixed without visible change
 
 These need no action. They are listed for completeness:
 

@@ -259,8 +259,10 @@ type BuiltinConverter struct {
 }
 
 // BuiltinConverter returns a new instance of Asciidoctor's own converter for
-// backend ("html5", "docbook5" or "manpage"), even when RegisterConverter has
-// replaced it for that backend.
+// backend: "html5", "xhtml5" (html5 with XML syntax: void elements closed,
+// boolean attributes with values), "docbook5" or "manpage"; "html", "xhtml"
+// and "docbook" are aliases, as in Options.Backend. It is returned even when
+// RegisterConverter has replaced the converter for that backend.
 func (a *Asciidoctor) BuiltinConverter(backend string) (*BuiltinConverter, error) {
 	var v ruby.Value
 	err := a.do(func() error {
