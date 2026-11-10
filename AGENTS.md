@@ -24,10 +24,10 @@ written in Go. No Ruby installation and no cgo are needed.
 - Module: `github.com/rolling-robot/asciidoctorg` (GitHub
   `rolling-robot/asciidoctorg`, default branch `master`). The package name is
   `asciidoctor`, so callers write `asciidoctor.Convert(...)`.
-- Current release: `v0.1.0`, which proxy.golang.org and sum.golang.org serve.
-  The tag exists, but there is no entry on the GitHub Releases page.
-- Next release: `v0.2.0`. `Version` in `doc.go` already says `0.2.0`; the tag
-  is not made yet (`scripts/release.sh v0.2.0`). Changes for callers are in
+- Current release: `v0.2.0`, which proxy.golang.org serves. The tags exist
+  (`v0.1.0`, `v0.2.0`), but there are no entries on the GitHub Releases page.
+- Next release: `v0.2.1`. `Version` in `doc.go` already says `0.2.1`; the tag
+  is not made yet (`scripts/release.sh v0.2.1`). Changes for callers are in
   [docs/upgrading.md](docs/upgrading.md).
 - Go version: `go 1.27.2` (go.mod).
 
