@@ -1,5 +1,27 @@
 # Upgrading
 
+## v0.2.1 to the next release
+
+### The substitutions of a returned inline node run in the node's own context
+
+When an inline macro processor returns a phrase node carrying a `subs`
+attribute, the substitutions are applied with the returned node as the
+receiver, and the attribute is removed. Before, upstream's
+`Substitutors#subs_macros` applied them with the node the processor was
+called with as the receiver, so an inline macro in the substituted text ran
+with the enclosing node as its parent and the returned node's attributes
+were out of its reach.
+
+The converted output is the same unless a custom inline macro in the
+substituted text reads node attributes: such a macro now sees the returned
+node as its parent (its context, its attributes) where it saw the enclosing
+node before. This is what `create_inline`'s "the convert will apply the
+specified substitutions to the text of the inline node" reads as, and what
+a macro that inserts model text needs: the macros in the text describe the
+element the text belongs to, which the node carries as an attribute
+(Asciidoctor's own `substitutors.rb` is untouched; the change is in the Go
+glue that receives the processor's answer).
+
 ## v0.2.0 to v0.2.1
 
 A patch release that only adds behaviour. No action is needed.

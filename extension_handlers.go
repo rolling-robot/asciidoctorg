@@ -213,7 +213,43 @@ func (h *inlineMacroProcessorHandler) Dispatch(_ *ruby.Call, method string, args
 	if err != nil {
 		return nil, rubyError(err)
 	}
+	if err := applyOwnSubs(h.a, n); err != nil {
+		return nil, rubyError(err)
+	}
 	return nodeValue(n), nil
+}
+
+// applyOwnSubs applies the "subs" attribute of the inline node a macro
+// processor returns to the node's own text, with the node itself as the
+// receiver, and removes the attribute. Upstream applies them in
+// Substitutors#subs_macros with the node the processor was called with as
+// the receiver, so an inline macro in the substituted text runs with the
+// enclosing node as its parent and the returned node's attributes are out
+// of reach; here the substitutions run in the node's own context, which is
+// what create_inline's "the convert will apply the specified substitutions
+// to the text of the inline node" reads as. The converted output is the
+// same unless a custom macro in the text reads node attributes.
+func applyOwnSubs(a *Asciidoctor, n *PhraseNode) error {
+	if n == nil {
+		return nil
+	}
+	subs := n.Attr("subs")
+	if subs == nil || subs == false {
+		return nil
+	}
+	expanded, err := a.callValue(n.Value(), "expand_subs", subs, "custom inline macro")
+	if err != nil {
+		return err
+	}
+	text, err := a.callValue(n.Value(), "apply_subs", n.Text(), expanded)
+	if err != nil {
+		return err
+	}
+	if _, err := a.callValue(n.Value(), "text=", text); err != nil {
+		return err
+	}
+	n.RemoveAttr("subs")
+	return nil
 }
 
 // nodeValue returns the Ruby object of a node, or nil (also for a typed nil
