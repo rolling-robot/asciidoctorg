@@ -113,4 +113,4 @@
 package asciidoctor
 
 // Version is the version of this module.
-const Version = "0.2.1"
+const Version = "0.2.2"
